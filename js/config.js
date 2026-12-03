@@ -78,10 +78,10 @@ const CONFIG = {
   courtNote: "",                             // >>> FILL IN <<< e.g. "Court members, please arrive by 12:00 NN for the group photo."
   court: [
     // optional per group:  attire: "Lilac"   (shown under the group name)
-    { title: "7th Gentlemen of the Clan", names: ["Kuya Khalil", "Kuya Iko", "Drake", "Kuya Stifler", "Tyler", "Jayes", "Sebastian"] },
-    { title: "7th Starlight Wishes", names: ["Avery", "Alodia", "Bria Allison", "Tiffany", "Jairyx", "Raila", "Pia"] },
-    { title: "7th Pops of Color", names: ["JC", "Zion", "Adam", "Julio", "Gabe", "Claude", "Lukas"] },
-    { title: "7th Enchanted Treasures", names: ["Nala", "Alcy", "Amaris", "Jada", "Livia", "Sandrine", "Bella"] }
+    { title: "7 Gentlemen of the Clan", names: ["Kuya Khalil", "Kuya Iko", "Drake", "Kuya Stifler", "Tyler", "Jayes", "Sebastian"] },
+    { title: "7 Starlight Wishes", names: ["Avery", "Alodia", "Bria Allison", "Tiffany", "Jairyx", "Raila", "Pia"] },
+    { title: "7 Pops of Color", names: ["JC", "Zion", "Adam", "Julio", "Gabe", "Claude", "Lukas"] },
+    { title: "7t Enchanted Treasures", names: ["Nala", "Alcy", "Amaris", "Jada", "Livia", "Sandrine", "Bella"] }
   ],
 
   // Dress code (set dressTheme to "" to hide the section)

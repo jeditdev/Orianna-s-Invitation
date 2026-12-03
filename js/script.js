@@ -170,6 +170,16 @@
         li.appendChild(num); li.appendChild(nm); ol.appendChild(li);
       });
       card.appendChild(ico); card.appendChild(h); if (attire) card.appendChild(attire); card.appendChild(rule); card.appendChild(ol);
+      ["tl", "tr", "bl", "br"].forEach(function (pos) {
+        var o = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        o.setAttribute("class", "orn " + pos); o.setAttribute("viewBox", "0 0 60 60"); o.setAttribute("aria-hidden", "true");
+        o.innerHTML = '<use href="#orn"/>'; card.appendChild(o);
+      });
+      ["top", "bot"].forEach(function (pos) {
+        var cr = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        cr.setAttribute("class", "crest " + pos); cr.setAttribute("viewBox", "0 0 60 24"); cr.setAttribute("aria-hidden", "true");
+        cr.innerHTML = '<use href="#crest"/>'; card.appendChild(cr);
+      });
       $("courtGrid").appendChild(card);
     });
   })();
