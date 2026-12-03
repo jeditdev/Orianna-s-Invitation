@@ -606,7 +606,7 @@ html.js .rv {
   transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1)
 }
 
-html.js .rv.show {
+html.js .rv.seen {
   opacity: 1;
   transform: none
 }
@@ -1602,12 +1602,6 @@ html.js .cover {
   pointer-events: none
 }
 
-@media (min-width: 560px) {
-  .court-grid {
-    grid-template-columns: 1fr 1fr
-  }
-}
-
 @media (min-width: 760px) {
   main {
     max-width: 52rem
@@ -1728,142 +1722,512 @@ html.js .cover {
 }
 
 /* ---------- polish: court tones, garlands, wreath, closing fairy, dress, calendar ---------- */
-.flutter { z-index: 0 }
+.flutter {
+  z-index: 2
+}
 
-.court-card.tone-0 { background: linear-gradient(180deg, #8a5fc0, #6a3fa3) }
-.court-card.tone-1 { background: linear-gradient(180deg, #c8629c, #a2467d) }
-.court-card.tone-2 { background: linear-gradient(180deg, #4aa38f, #34806f) }
-.court-card.tone-3 { background: linear-gradient(180deg, #6e84d8, #5367b5) }
-.court-card h3 { color: #fff3c4 }
-.court-ico { display: block; width: 2.8rem; height: 2.1rem; margin: 0 auto .1rem; fill: #fbe7a1; color: #fbd3e6; --c1: #fbd3e6; --c2: #fff3b8; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)) }
+/* butterflies and sparkles float above the boxes/cards */
 
-.garland { position: relative; z-index: 1; width: min(22rem, 92%); margin: -1.2rem auto; pointer-events: none }
-.garland svg { display: block; width: 100%; height: auto }
+.court-card.tone-0 {
+  background: linear-gradient(180deg, #8a5fc0, #6a3fa3)
+}
 
-.hero-wreath { position: absolute; left: -10%; top: -8%; width: 120%; height: auto; z-index: 3; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(74, 26, 107, .25)) }
+.court-card.tone-1 {
+  background: linear-gradient(180deg, #c8629c, #a2467d)
+}
 
-.close-fairy { display: flex; justify-content: center; align-items: flex-end; gap: .5rem; margin-top: 1.4rem }
-.cf-fairy { width: 5.6rem; height: 6rem; filter: drop-shadow(0 0 10px rgba(255, 236, 160, .9)); animation: hover 5s ease-in-out infinite alternate }
-.cf-bloom { width: 2.4rem; height: 2.4rem }
-.cf-bloom.l { transform: rotate(-12deg) }
-.cf-bloom.r { transform: rotate(14deg) }
+.court-card.tone-2 {
+  background: linear-gradient(180deg, #4aa38f, #34806f)
+}
 
-.sw i.light { border-color: var(--lilac-deep); box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4.5px rgba(167, 139, 214, .6), 0 8px 16px -8px rgba(74, 26, 107, .5) }
-.avoid { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 1.8rem auto 0; max-width: 24rem; color: var(--ink-soft) }
-.avoid p { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.15rem; line-height: 1.35; margin-left: .3rem }
-.chip { position: relative; flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1.5px solid var(--gold) }
-.chip.black { background: #1d1d1f }
-.chip.neon { background: #39ff14 }
-.chip::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; margin-top: -1px; background: var(--pink); transform: rotate(-45deg) }
+.court-card.tone-3 {
+  background: linear-gradient(180deg, #6e84d8, #5367b5)
+}
 
-.cal-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem }
-.cal-row .btn { flex: 1 1 11rem; max-width: 15rem; padding-inline: 1rem }
+.court-card h3 {
+  color: #fff3c4
+}
 
-@media (prefers-reduced-motion: reduce) { .cf-fairy { animation: none } }
+.court-ico {
+  display: block;
+  width: 2.8rem;
+  height: 2.1rem;
+  margin: 0 auto .1rem;
+  fill: #fbe7a1;
+  color: #fbd3e6;
+  --c1: #fbd3e6;
+  --c2: #fff3b8;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25))
+}
+
+.garland {
+  position: relative;
+  z-index: 1;
+  width: min(22rem, 92%);
+  margin: -1.2rem auto;
+  pointer-events: none
+}
+
+.garland svg {
+  display: block;
+  width: 100%;
+  height: auto
+}
+
+.hero-wreath {
+  position: absolute;
+  left: -10%;
+  top: -8%;
+  width: 120%;
+  height: auto;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(74, 26, 107, .25))
+}
+
+.close-fairy {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: .5rem;
+  margin-top: 1.4rem
+}
+
+.cf-fairy {
+  width: 5.6rem;
+  height: 6rem;
+  filter: drop-shadow(0 0 10px rgba(255, 236, 160, .9));
+  animation: hover 5s ease-in-out infinite alternate
+}
+
+.cf-bloom {
+  width: 2.4rem;
+  height: 2.4rem
+}
+
+.cf-bloom.l {
+  transform: rotate(-12deg)
+}
+
+.cf-bloom.r {
+  transform: rotate(14deg)
+}
+
+.sw i.light {
+  border-color: var(--lilac-deep);
+  box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4.5px rgba(167, 139, 214, .6), 0 8px 16px -8px rgba(74, 26, 107, .5)
+}
+
+.avoid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin: 1.8rem auto 0;
+  max-width: 24rem;
+  color: var(--ink-soft)
+}
+
+.avoid p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  margin-left: .3rem
+}
+
+.chip {
+  position: relative;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold)
+}
+
+.chip.black {
+  background: #1d1d1f
+}
+
+.chip.neon {
+  background: #39ff14
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--pink);
+  transform: rotate(-45deg)
+}
+
+.cal-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .8rem
+}
+
+.cal-row .btn {
+  flex: 1 1 11rem;
+  max-width: 15rem;
+  padding-inline: 1rem
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-fairy {
+    animation: none
+  }
+}
 
 /* ================= responsive tuning (small phones -> large screens) ================= */
 
 /* phones */
 @media (max-width: 759px) {
-  .hero { padding-bottom: 10rem }
-  .castle { width: min(24rem, 108%) }
-  .hero .meadow { width: min(28rem, 118%) }
+  .hero {
+    padding-bottom: 10rem
+  }
+
+  .castle {
+    width: min(24rem, 108%)
+  }
+
+  .hero .meadow {
+    width: min(28rem, 118%)
+  }
 }
 
 /* very small phones (320-380px) */
 @media (max-width: 380px) {
-  body { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)) }
-  .sec { padding-block: 3.4rem }
-  .sec h2 { font-size: clamp(2.3rem, 11vw, 3rem) }
-  .message .rv, .closing .rv { padding: 2.2rem 1rem 1.8rem }
-  .lead, .closing .msg { font-size: 1.25rem }
-  .card { padding: 2.2rem 1rem 1.6rem }
-  .card h3 { font-size: 2.2rem }
-  .card dd { font-size: 1.2rem }
-  .court-card { padding: 1.1rem .8rem }
-  .court-card h3 { font-size: 1.9rem }
-  .court-card li { font-size: 1.3rem }
-  .swatches { gap: 1.2rem .35rem }
-  .sw { width: calc((100% - 1.4rem) / 5); min-width: 0 }
-  .sw span { font-size: .66rem; letter-spacing: .02em }
-  .avoid p { font-size: 1.05rem }
-  .hero { padding-bottom: 11rem }
-  .hero-art { width: min(13rem, 58vw) }
-  .kicker { font-size: 1.9rem }
-  .hero .c1 { width: 3.4rem; height: 3.4rem }
+  body {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px))
+  }
+
+  .sec {
+    padding-block: 3.4rem
+  }
+
+  .sec h2 {
+    font-size: clamp(2.3rem, 11vw, 3rem)
+  }
+
+  .message .rv,
+  .closing .rv {
+    padding: 2.2rem 1rem 1.8rem
+  }
+
+  .lead,
+  .closing .msg {
+    font-size: 1.25rem
+  }
+
+  .card {
+    padding: 2.2rem 1rem 1.6rem
+  }
+
+  .card h3 {
+    font-size: 2.2rem
+  }
+
+  .card dd {
+    font-size: 1.2rem
+  }
+
+  .court-card {
+    padding: 1.1rem .8rem
+  }
+
+  .court-card h3 {
+    font-size: 1.9rem
+  }
+
+  .court-card li {
+    font-size: 1.3rem
+  }
+
+  .swatches {
+    gap: 1.2rem .35rem
+  }
+
+  .sw {
+    width: calc((100% - 1.4rem) / 5);
+    min-width: 0
+  }
+
+  .sw span {
+    font-size: .66rem;
+    letter-spacing: .02em
+  }
+
+  .avoid p {
+    font-size: 1.05rem
+  }
+
+  .hero {
+    padding-bottom: 11rem
+  }
+
+  .hero-art {
+    width: min(13rem, 58vw)
+  }
+
+  .kicker {
+    font-size: 1.9rem
+  }
+
+  .hero .c1 {
+    width: 3.4rem;
+    height: 3.4rem
+  }
 }
 
 /* short phones: keep the cover from crowding */
 @media (max-height: 700px) and (max-width: 759px) {
-  .cover { gap: 1rem; padding-top: 2rem; padding-bottom: calc(1.5rem + 3svh) }
-  .cover-top { font-size: 2.3rem }
-  .env { width: min(21rem, 86vw, calc(38svh * 1.45)) }
-  .cv-flora { width: 6rem; height: 6rem }
-  .cv-a { top: 2.6rem; left: 4.8rem; width: 3rem; height: 3rem }
-  .cv-fairy { top: 2.8rem; right: 1%; width: 4rem; height: 4.3rem }
-  .cv-s, .cv-e { display: none }
+  .cover {
+    gap: 1rem;
+    padding-top: 2rem;
+    padding-bottom: calc(1.5rem + 3svh)
+  }
+
+  .cover-top {
+    font-size: 2.3rem
+  }
+
+  .env {
+    width: min(21rem, 86vw, calc(38svh * 1.45))
+  }
+
+  .cv-flora {
+    width: 6rem;
+    height: 6rem
+  }
+
+  .cv-a {
+    top: 2.6rem;
+    left: 4.8rem;
+    width: 3rem;
+    height: 3rem
+  }
+
+  .cv-fairy {
+    top: 2.8rem;
+    right: 1%;
+    width: 4rem;
+    height: 4.3rem
+  }
+
+  .cv-s,
+  .cv-e {
+    display: none
+  }
 }
 
 /* tablets and up */
 @media (min-width: 760px) {
-  .cv-frame { --fr: max(3%, calc(50% - 27rem)) }
-  .cover-top { font-size: clamp(3.4rem, 5vw, 4.6rem) }
-  .cover-hint { font-size: 2.6rem }
-  .cover { padding-bottom: calc(1.5rem + 16svh) }
-  .env { width: min(26rem, calc(36svh * 1.45)) }
-  .cv-c { width: min(46rem, 76vw, calc(28svh * 2.1)) }
-  .cv-meadow, .hero .meadow {
+  .cv-frame {
+    --fr: max(3%, calc(50% - 27rem))
+  }
+
+  .cover-top {
+    font-size: clamp(3.4rem, 5vw, 4.6rem)
+  }
+
+  .cover-hint {
+    font-size: 2.6rem
+  }
+
+  .cover {
+    padding-bottom: calc(1.5rem + 16svh)
+  }
+
+  .env {
+    width: min(26rem, calc(36svh * 1.45))
+  }
+
+  .cv-c {
+    width: min(46rem, 76vw, calc(28svh * 2.1))
+  }
+
+  .cv-meadow,
+  .hero .meadow {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   }
-  .cv-meadow { left: 50%; width: min(100%, 90svh); transform: translateX(-50%) }
-  .cv-flora { width: 11rem; height: 11rem }
-  .cv-fairy { width: 8rem; height: 8.6rem; top: 12svh; right: var(--fr) }
-  .cv-a { top: 12svh; left: var(--fr); width: 5.4rem; height: 5.4rem }
-  .cv-s.s1 { top: calc(12svh + 5rem); right: calc(var(--fr) + 8rem) }
-  .cv-s.s2 { top: calc(12svh + 2.4rem); right: calc(var(--fr) + 10.5rem) }
-  .cv-s.s3 { top: calc(12svh + 6.6rem); right: calc(var(--fr) + 6rem) }
 
-  .hero { padding-bottom: 12rem }
-  .hero-art { width: 17rem }
-  .kicker { font-size: 3rem }
-  .castle { width: min(40rem, 86%); bottom: 1.8rem }
-  .hero .meadow { width: min(52rem, 100%) }
+  .cv-meadow {
+    left: 50%;
+    width: min(100%, 90svh);
+    transform: translateX(-50%)
+  }
 
-  .message .rv, .closing .rv { max-width: 42rem; margin-inline: auto }
-  .lead, .closing .msg { font-size: 1.75rem; max-width: 34rem }
-  .card { max-width: 36rem; margin-inline: auto }
-  .cal-row { margin-top: 2.2rem }
-  .count { max-width: 34rem; gap: .9rem }
-  .unit b { font-size: 3rem }
-  .court-grid { gap: 1.6rem; max-width: 48rem; margin-inline: auto }
-  .show { max-width: 25rem }
-  .dress .theme { font-size: 2rem }
-  .swatches { gap: 1.6rem 1.4rem }
-  .sw { width: 5.4rem; max-width: none; min-width: 0 }
-  .sw i { max-width: 4.6rem }
-  .garland { width: min(30rem, 70%) }
+  .cv-flora {
+    width: 11rem;
+    height: 11rem
+  }
+
+  .cv-fairy {
+    width: 8rem;
+    height: 8.6rem;
+    top: 12svh;
+    right: var(--fr)
+  }
+
+  .cv-a {
+    top: 12svh;
+    left: var(--fr);
+    width: 5.4rem;
+    height: 5.4rem
+  }
+
+  .cv-s.s1 {
+    top: calc(12svh + 5rem);
+    right: calc(var(--fr) + 8rem)
+  }
+
+  .cv-s.s2 {
+    top: calc(12svh + 2.4rem);
+    right: calc(var(--fr) + 10.5rem)
+  }
+
+  .cv-s.s3 {
+    top: calc(12svh + 6.6rem);
+    right: calc(var(--fr) + 6rem)
+  }
+
+  .hero {
+    padding-bottom: 12rem
+  }
+
+  .hero-art {
+    width: 17rem
+  }
+
+  .kicker {
+    font-size: 3rem
+  }
+
+  .castle {
+    width: min(40rem, 86%);
+    bottom: 1.8rem
+  }
+
+  .hero .meadow {
+    width: min(52rem, 100%)
+  }
+
+  .message .rv,
+  .closing .rv {
+    max-width: 42rem;
+    margin-inline: auto
+  }
+
+  .lead,
+  .closing .msg {
+    font-size: 1.75rem;
+    max-width: 34rem
+  }
+
+  .card {
+    max-width: 36rem;
+    margin-inline: auto
+  }
+
+  .cal-row {
+    margin-top: 2.2rem
+  }
+
+  .count {
+    max-width: 34rem;
+    gap: .9rem
+  }
+
+  .unit b {
+    font-size: 3rem
+  }
+
+  .court-grid {
+    gap: 1.6rem;
+    max-width: 48rem;
+    margin-inline: auto
+  }
+
+  .show {
+    max-width: 25rem
+  }
+
+  .dress .theme {
+    font-size: 2rem
+  }
+
+  .swatches {
+    gap: 1.6rem 1.4rem
+  }
+
+  .sw {
+    width: 5.4rem;
+    max-width: none;
+    min-width: 0
+  }
+
+  .sw i {
+    max-width: 4.6rem
+  }
+
+  .garland {
+    width: min(30rem, 70%)
+  }
 }
 
 /* desktops */
 @media (min-width: 1024px) {
-  .hero-art { width: 19rem }
-  .castle { width: min(46rem, 90%) }
-  .hero { padding-bottom: 14rem }
+  .hero-art {
+    width: 19rem
+  }
+
+  .castle {
+    width: min(46rem, 90%)
+  }
+
+  .hero {
+    padding-bottom: 14rem
+  }
 }
 
 /* large monitors */
 @media (min-width: 1600px) {
-  html { font-size: 19px }
+  html {
+    font-size: 19px
+  }
 }
 
 /* wide screens: scale the hero by screen height so the first view fits without scrolling */
 @media (min-width: 760px) and (min-height: 600px) {
-  .hero-art { width: min(19rem, 33svh) }
-  .baby { font-size: clamp(3.2rem, 9svh, 6.4rem) }
-  .seven { font-size: clamp(4rem, 14svh, 9rem) }
-  .birthday-word { font-size: clamp(2.4rem, 7svh, 4rem) }
-  .kicker { font-size: clamp(2rem, 5svh, 3rem) }
+  .hero-art {
+    width: min(19rem, 33svh)
+  }
+
+  .baby {
+    font-size: clamp(3.2rem, 9svh, 6.4rem)
+  }
+
+  .seven {
+    font-size: clamp(4rem, 14svh, 9rem)
+  }
+
+  .birthday-word {
+    font-size: clamp(2.4rem, 7svh, 4rem)
+  }
+
+  .kicker {
+    font-size: clamp(2rem, 5svh, 3rem)
+  }
 }
 
 
@@ -2037,22 +2401,52 @@ html.js .cover {
 }
 
 @media (max-width: 380px) {
-  .program li { grid-template-columns: 5rem 1fr; font-size: 1.2rem }
-  .info-box { padding-inline: 1rem }
+  .program li {
+    grid-template-columns: 5rem 1fr;
+    font-size: 1.2rem
+  }
+
+  .info-box {
+    padding-inline: 1rem
+  }
 }
 
 /* six dress-code colors: two even rows of three on phones */
 @media (max-width: 759px) {
-  .swatches:has(.sw:nth-child(6):last-child) { gap: 1.2rem .6rem }
-  .swatches:has(.sw:nth-child(6):last-child) .sw { width: calc((100% - 1.2rem) / 3); max-width: none; min-width: 0 }
-  .swatches:has(.sw:nth-child(6):last-child) .sw i { max-width: 4.2rem }
+  .swatches:has(.sw:nth-child(6):last-child) {
+    gap: 1.2rem .6rem
+  }
+
+  .swatches:has(.sw:nth-child(6):last-child) .sw {
+    width: calc((100% - 1.2rem) / 3);
+    max-width: none;
+    min-width: 0
+  }
+
+  .swatches:has(.sw:nth-child(6):last-child) .sw i {
+    max-width: 4.2rem
+  }
 }
 
 
 /* ---------- the fairy is Orianna herself: real portrait with fairy wings ---------- */
-.real-fairy { display: grid; place-items: center; aspect-ratio: 1 }
-.real-fairy.cv-fairy { width: 5.2rem; right: 7%; height: auto }
-.real-fairy.cf-fairy { width: 6.6rem; height: auto }
+.real-fairy {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1
+}
+
+.real-fairy.cv-fairy {
+  width: 5.2rem;
+  right: 7%;
+  height: auto
+}
+
+.real-fairy.cf-fairy {
+  width: 6.6rem;
+  height: auto
+}
+
 .rf-wings {
   position: absolute;
   left: 50%;
@@ -2063,6 +2457,7 @@ html.js .cover {
   overflow: visible;
   z-index: 0
 }
+
 .rf-photo {
   position: relative;
   z-index: 1;
@@ -2074,27 +2469,93 @@ html.js .cover {
   border: 3px solid #fff;
   box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px rgba(255, 255, 255, .55), 0 8px 16px -4px rgba(74, 26, 107, .45)
 }
-@media (max-height: 700px) and (max-width: 759px) { .real-fairy.cv-fairy { width: 4.8rem } }
-@media (min-width: 760px) { .real-fairy.cv-fairy { width: 8rem; height: auto } }
-.close-fairy { margin-top: 2.8rem }
+
+@media (max-height: 700px) and (max-width: 759px) {
+  .real-fairy.cv-fairy {
+    width: 4.8rem
+  }
+}
+
+@media (min-width: 760px) {
+  .real-fairy.cv-fairy {
+    width: 8rem;
+    height: auto
+  }
+}
+
+.close-fairy {
+  margin-top: 2.8rem
+}
 
 /* fairyStyle: "cutout" shows a transparent-background fairy photo as is, without the round frame or drawn wings */
-.real-fairy.cutout .rf-wings { display: none }
-.real-fairy.cutout .rf-photo { width: 100%; aspect-ratio: auto; height: auto; max-height: 100%; border: 0; border-radius: 0; box-shadow: none; object-fit: contain; filter: drop-shadow(0 0 10px rgba(255, 236, 160, .9)) drop-shadow(0 6px 8px rgba(74, 26, 107, .25)) }
-.real-fairy.cutout.cv-fairy { width: 6.5rem }
-.real-fairy.cutout.cf-fairy { width: 7.5rem }
-@media (min-width: 760px) { .real-fairy.cutout.cv-fairy { width: 9rem } }
+.real-fairy.cutout .rf-wings {
+  display: none
+}
+
+.real-fairy.cutout .rf-photo {
+  width: 100%;
+  aspect-ratio: auto;
+  height: auto;
+  max-height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(255, 236, 160, .9)) drop-shadow(0 6px 8px rgba(74, 26, 107, .25))
+}
+
+.real-fairy.cutout.cv-fairy {
+  width: 6.5rem
+}
+
+.real-fairy.cutout.cf-fairy {
+  width: 7.5rem
+}
+
+@media (min-width: 760px) {
+  .real-fairy.cutout.cv-fairy {
+    width: 9rem
+  }
+}
 
 /* crown above the photo frame must not touch the "A Fairytale Celebration for" line */
-.kicker { margin-bottom: 1.1rem }
-.hero-art { margin-top: 2.2rem }
+.kicker {
+  margin-bottom: 1.1rem
+}
+
+.hero-art {
+  margin-top: 2.2rem
+}
 
 /* watercolor fairy: a little larger, softer glow */
-.real-fairy.cutout.cv-fairy { width: 7.4rem; top: 8.5svh; right: 3%; filter: drop-shadow(0 0 8px rgba(255, 244, 200, .8)) drop-shadow(0 6px 8px rgba(74, 26, 107, .2)) }
-.real-fairy.cutout .rf-photo { filter: drop-shadow(0 0 6px rgba(255, 244, 200, .7)) drop-shadow(0 5px 7px rgba(74, 26, 107, .2)) }
-.real-fairy.cutout.cf-fairy { width: 8.4rem }
-@media (max-height: 700px) and (max-width: 759px) { .real-fairy.cutout.cv-fairy { width: 6rem; top: 6svh } }
-@media (min-width: 760px) { .real-fairy.cutout.cv-fairy { width: 10rem; top: 10svh } }
+.real-fairy.cutout.cv-fairy {
+  width: 7.4rem;
+  top: 8.5svh;
+  right: 3%;
+  filter: drop-shadow(0 0 8px rgba(255, 244, 200, .8)) drop-shadow(0 6px 8px rgba(74, 26, 107, .2))
+}
+
+.real-fairy.cutout .rf-photo {
+  filter: drop-shadow(0 0 6px rgba(255, 244, 200, .7)) drop-shadow(0 5px 7px rgba(74, 26, 107, .2))
+}
+
+.real-fairy.cutout.cf-fairy {
+  width: 8.4rem
+}
+
+@media (max-height: 700px) and (max-width: 759px) {
+  .real-fairy.cutout.cv-fairy {
+    width: 6rem;
+    top: 6svh
+  }
+}
+
+@media (min-width: 760px) {
+  .real-fairy.cutout.cv-fairy {
+    width: 10rem;
+    top: 10svh
+  }
+}
 
 
 /* ---------- extra watercolor fairies standing on the garland dividers ---------- */
@@ -2106,8 +2567,17 @@ html.js .cover {
   margin: .6rem 0 -.2rem;
   pointer-events: none
 }
-.fairy-break.l { justify-content: flex-start; padding-left: 10% }
-.fairy-break.r { justify-content: flex-end; padding-right: 10% }
+
+.fairy-break.l {
+  justify-content: flex-start;
+  padding-left: 10%
+}
+
+.fairy-break.r {
+  justify-content: flex-end;
+  padding-right: 10%
+}
+
 .fairy-break img {
   display: block;
   width: 6.4rem;
@@ -2115,9 +2585,96 @@ html.js .cover {
   filter: drop-shadow(0 0 6px rgba(255, 244, 200, .6)) drop-shadow(0 5px 6px rgba(74, 26, 107, .18));
   animation: fbob 4.5s ease-in-out infinite alternate
 }
-.fairy-break.r img { animation-delay: -1.5s }
-.fairy-break.c img { animation-delay: -3s }
-.fairy-break.sit img { width: 7rem }
-@keyframes fbob { from { transform: translateY(0) } to { transform: translateY(-7px) } }
-@media (min-width: 760px) { .fairy-break img { width: 8rem } .fairy-break.sit img { width: 9rem } }
-@media (prefers-reduced-motion: reduce) { .fairy-break img { animation: none } }
+
+.fairy-break.r img {
+  animation-delay: -1.5s
+}
+
+.fairy-break.c img {
+  animation-delay: -3s
+}
+
+.fairy-break.sit img {
+  width: 7rem
+}
+
+@keyframes fbob {
+  from {
+    transform: translateY(0)
+  }
+
+  to {
+    transform: translateY(-7px)
+  }
+}
+
+@media (min-width: 760px) {
+  .fairy-break img {
+    width: 8rem
+  }
+
+  .fairy-break.sit img {
+    width: 9rem
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairy-break img {
+    animation: none
+  }
+}
+
+
+/* ---------- Court of Seven: one column on phones, two even columns on wide screens ---------- */
+.court-grid {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  gap: 1.2rem
+}
+
+.court-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center
+}
+
+.court-card h3 {
+  width: 100%;
+  overflow-wrap: normal;
+  text-wrap: balance
+}
+
+.court-card ol {
+  width: auto;
+  max-width: 100%
+}
+
+.court-card li {
+  white-space: nowrap
+}
+
+@media (min-width: 640px) {
+  .court-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 40rem;
+    gap: 1.4rem
+  }
+
+  /* titles can wrap to two lines: reserve the space so both columns line up */
+  .court-card h3 {
+    min-height: 4.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center
+  }
+}
+
+@media (min-width: 1024px) {
+  .court-grid {
+    max-width: 44rem;
+    gap: 1.6rem
+  }
+}

@@ -94,10 +94,9 @@
       "&details=" + encodeURIComponent(details) +
       "&location=" + encodeURIComponent(C.venueName + ", " + C.venueAddress);
 
-    // Apple Calendar / Outlook: build a .ics file on tap
-    var icsBtn = $("icsBtn");
-    if (icsBtn && inApp) { icsBtn.hidden = true; $("calTip").hidden = false; }   // downloads are unreliable inside Messenger/Viber/Instagram
-    if (icsBtn && !inApp) icsBtn.addEventListener("click", function (e) {
+    // One button: iPhone/iPad/Mac get a .ics file (opens Apple Calendar), everyone else opens Google Calendar.
+    var isApple = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || "") && !inApp;
+    if (isApple) $("calBtn").addEventListener("click", function (e) {
       e.preventDefault();
       function esc(t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
       var lines = [
@@ -115,10 +114,10 @@
       ];
       var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
       var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url; a.download = "birthday-invitation.ics";
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+      var el = document.createElement("a");
+      el.href = url; el.download = "birthday-invitation.ics";
+      document.body.appendChild(el); el.click();
+      setTimeout(function () { document.body.removeChild(el); URL.revokeObjectURL(url); }, 1500);
     });
   })();
 
@@ -545,11 +544,11 @@
   var rvs = Array.prototype.slice.call(document.querySelectorAll(".rv"));
   if ("IntersectionObserver" in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("show"); io.unobserve(en.target); } });
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("seen"); io.unobserve(en.target); } });
     }, { threshold: 0.08 });
     rvs.forEach(function (el) { io.observe(el); });
-    setTimeout(function () { rvs.forEach(function (el) { el.classList.add("show"); }); }, 7000);
-  } else { rvs.forEach(function (el) { el.classList.add("show"); }); }
+    setTimeout(function () { rvs.forEach(function (el) { el.classList.add("seen"); }); }, 7000);
+  } else { rvs.forEach(function (el) { el.classList.add("seen"); }); }
 
   // ---------- scroll progress bar ----------
   if (!reduce) {
