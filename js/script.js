@@ -64,6 +64,11 @@
     $("hosts").textContent = C.hosts;
   }
 
+  document.querySelectorAll(".real-fairy").forEach(function (el) {
+    if (C.fairyStyle === "cutout") el.classList.add("cutout");
+    var im = el.querySelector(".rf-photo"); if (im && C.fairyPhoto) im.src = C.fairyPhoto;
+  });
+  if (C.fairyDecor === false) document.querySelectorAll(".fairy-break").forEach(function (el) { el.hidden = true; });
   var hp = $("heroPhoto");
   if (C.photo) {
     hp.src = C.photo; hp.alt = C.name;

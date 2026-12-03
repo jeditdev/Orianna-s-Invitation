@@ -21,6 +21,12 @@ const CONFIG = {
   photo: "image/orianna-hero.webp",
   photoPos: "50% 30%",                       // where her face sits in the arch ("x% y%")
 
+  // The fairy on the envelope screen and at the bottom of the page
+  fairyPhoto: "image/fairy.webp",     // swap in any photo of a fairy (your own, or one you have the rights to use)
+  fairyStyle: "cutout",                      // "circle" = round portrait with wings; "cutout" = a fairy photo with a transparent background (PNG/WebP), shown as is
+
+  fairyDecor: true,                          // extra little fairies between the sections (false hides them)
+
   // Music + sound effects (the song starts when the envelope is tapped)
   music: "audio/song.mp3",                   // change to your own .mp3 any time
   musicVolume: 0.45,                         // 0 (silent) to 1 (full)

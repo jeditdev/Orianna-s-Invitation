@@ -241,40 +241,6 @@
         <use href="#bloom" x="288" y="60" width="20" height="20" color="#ffffff" />
         <use href="#bloom" x="342" y="60" width="20" height="20" color="#f472b6" />
       </symbol>
-      <symbol id="fairy" viewBox="0 0 140 150">
-        <g stroke="#c7a6ee" stroke-width="1.6">
-          <ellipse cx="44" cy="44" rx="26" ry="40" transform="rotate(-28 44 44)" fill="#fff" fill-opacity=".82" />
-          <ellipse cx="96" cy="44" rx="26" ry="40" transform="rotate(28 96 44)" fill="#fff" fill-opacity=".82" />
-          <ellipse cx="50" cy="82" rx="17" ry="27" transform="rotate(24 50 82)" fill="#fbd3e6" fill-opacity=".88" />
-          <ellipse cx="90" cy="82" rx="17" ry="27" transform="rotate(-24 90 82)" fill="#fbd3e6" fill-opacity=".88" />
-        </g>
-        <g fill="none" stroke="#c7a6ee" stroke-width="1" stroke-opacity=".7" stroke-linecap="round">
-          <path d="M60 62L32 20M60 60L38 46M80 62L108 20M80 60L102 46" />
-        </g>
-        <path d="M57 40C54 52 56 62 62 66C60 58 60 50 62 44Z" fill="#4b2a3a" />
-        <path d="M63 106L60 128M77 106L80 126" stroke="#f6cfb1" stroke-width="4.5" stroke-linecap="round" />
-        <ellipse cx="58" cy="130" rx="6" ry="3" fill="#f472b6" />
-        <ellipse cx="82" cy="128" rx="6" ry="3" fill="#f472b6" />
-        <path d="M64 74C44 80 38 100 44 108C54 102 62 104 70 108C78 104 86 102 96 108C102 100 96 80 76 74Z"
-          fill="#f9a8d4" />
-        <path d="M64 76C54 86 54 100 58 106C64 102 68 102 70 104C72 102 76 102 82 106C86 100 86 86 76 76Z"
-          fill="#fbcfe8" />
-        <path d="M62 54H78L76 76H64Z" fill="#f472b6" />
-        <path d="M63 58C54 62 50 70 49 76M77 58C88 56 96 46 100 38" fill="none" stroke="#f6cfb1" stroke-width="4"
-          stroke-linecap="round" />
-        <path d="M100 38L120 14" stroke="#c7a6ee" stroke-width="3" stroke-linecap="round" />
-        <path d="M122 1l3.4 7.6 7.6 3.4-7.6 3.4L122 23l-3.4-7.6-7.6-3.4 7.6-3.4z" fill="#f5c84c" stroke="#c9980f"
-          stroke-width="1" stroke-linejoin="round" />
-        <circle cx="70" cy="40" r="13" fill="#f6cfb1" />
-        <path d="M57 40C56 26 64 22 72 22C80 22 85 28 83 40C80 34 74 31 70 31C64 31 59 34 57 40Z" fill="#4b2a3a" />
-        <circle cx="70" cy="19" r="7" fill="#4b2a3a" />
-        <use href="#bloom" x="62" y="10" width="16" height="16" color="#f9a8d4" />
-        <circle cx="65" cy="42" r="1.4" fill="#4b2a3a" />
-        <circle cx="75" cy="42" r="1.4" fill="#4b2a3a" />
-        <circle cx="62" cy="46" r="2.4" fill="#f9a8d4" fill-opacity=".7" />
-        <circle cx="78" cy="46" r="2.4" fill="#f9a8d4" fill-opacity=".7" />
-        <path d="M66.5 47Q70 50 73.5 47" stroke="#c2185b" stroke-width="1.3" fill="none" stroke-linecap="round" />
-      </symbol>
       <symbol id="garland" viewBox="0 0 400 44">
         <path d="M0 22C40 6 70 38 110 22S170 6 200 22S270 38 310 22S370 6 400 22" fill="none" stroke="#6fb07b" stroke-width="2.4" stroke-linecap="round" />
         <g fill="#7fbf8a">
@@ -341,9 +307,10 @@
       <svg class="cv cv-flora tr" viewBox="0 0 200 200">
         <use href="#flora" />
       </svg>
-      <svg class="cv cv-fairy" viewBox="0 0 140 150">
-        <use href="#fairy" />
-      </svg>
+      <div class="cv cv-fairy real-fairy" aria-hidden="true">
+        <svg class="rf-wings" viewBox="0 0 320 300"><use href="#wings" /></svg>
+        <img class="rf-photo" src="image/orianna-face.webp" alt="" width="360" height="360">
+      </div>
       <svg class="cv cv-s s1 star">
         <use href="#star" />
       </svg>
@@ -429,6 +396,7 @@
       </div>
     </section>
 
+    <div class="fairy-break l sit" aria-hidden="true"><img src="image/fairy-d.webp" alt="" width="395" height="440" loading="lazy" decoding="async"></div>
     <div class="garland" aria-hidden="true"><svg viewBox="0 0 400 44"><use href="#garland" /></svg></div>
     <!-- 3. Slideshow -->
     <section class="sec" id="gallery">
@@ -495,6 +463,7 @@
       </div>
     </section>
 
+    <div class="fairy-break r " aria-hidden="true"><img src="image/fairy-a.webp" alt="" width="354" height="440" loading="lazy" decoding="async"></div>
     <div class="garland" aria-hidden="true"><svg viewBox="0 0 400 44"><use href="#garland" /></svg></div>
     <!-- 5. Countdown -->
     <section class="sec" id="countdown">
@@ -522,6 +491,7 @@
       </div>
     </section>
 
+    <div class="fairy-break c " aria-hidden="true"><img src="image/fairy-c.webp" alt="" width="352" height="440" loading="lazy" decoding="async"></div>
     <div class="garland" aria-hidden="true"><svg viewBox="0 0 400 44"><use href="#garland" /></svg></div>
     <!-- 7. Dress code -->
     <section class="sec dress" id="dress">
@@ -558,6 +528,7 @@
       </div>
     </section>
 
+    <div class="fairy-break l " aria-hidden="true"><img src="image/fairy-b.webp" alt="" width="427" height="440" loading="lazy" decoding="async"></div>
     <div class="garland" aria-hidden="true"><svg viewBox="0 0 400 44"><use href="#garland" /></svg></div>
     <!-- 8. Closing -->
     <section class="sec closing" id="closing">
@@ -568,7 +539,10 @@
         <p class="script family" id="family"></p>
         <div class="close-fairy" aria-hidden="true">
           <svg class="cf-bloom l" style="color:#f9a8d4"><use href="#bloom" /></svg>
-          <svg class="cf-fairy" viewBox="0 0 140 150"><use href="#fairy" /></svg>
+          <div class="cf-fairy real-fairy">
+            <svg class="rf-wings" viewBox="0 0 320 300"><use href="#wings" /></svg>
+            <img class="rf-photo" src="image/orianna-face.webp" alt="" width="360" height="360">
+          </div>
           <svg class="cf-bloom r" style="color:#c7a6ee"><use href="#bloom" /></svg>
         </div>
       </div>

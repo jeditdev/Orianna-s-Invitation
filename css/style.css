@@ -2047,3 +2047,77 @@ html.js .cover {
   .swatches:has(.sw:nth-child(6):last-child) .sw { width: calc((100% - 1.2rem) / 3); max-width: none; min-width: 0 }
   .swatches:has(.sw:nth-child(6):last-child) .sw i { max-width: 4.2rem }
 }
+
+
+/* ---------- the fairy is Orianna herself: real portrait with fairy wings ---------- */
+.real-fairy { display: grid; place-items: center; aspect-ratio: 1 }
+.real-fairy.cv-fairy { width: 5.2rem; right: 7%; height: auto }
+.real-fairy.cf-fairy { width: 6.6rem; height: auto }
+.rf-wings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  z-index: 0
+}
+.rf-photo {
+  position: relative;
+  z-index: 1;
+  width: 82%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px rgba(255, 255, 255, .55), 0 8px 16px -4px rgba(74, 26, 107, .45)
+}
+@media (max-height: 700px) and (max-width: 759px) { .real-fairy.cv-fairy { width: 4.8rem } }
+@media (min-width: 760px) { .real-fairy.cv-fairy { width: 8rem; height: auto } }
+.close-fairy { margin-top: 2.8rem }
+
+/* fairyStyle: "cutout" shows a transparent-background fairy photo as is, without the round frame or drawn wings */
+.real-fairy.cutout .rf-wings { display: none }
+.real-fairy.cutout .rf-photo { width: 100%; aspect-ratio: auto; height: auto; max-height: 100%; border: 0; border-radius: 0; box-shadow: none; object-fit: contain; filter: drop-shadow(0 0 10px rgba(255, 236, 160, .9)) drop-shadow(0 6px 8px rgba(74, 26, 107, .25)) }
+.real-fairy.cutout.cv-fairy { width: 6.5rem }
+.real-fairy.cutout.cf-fairy { width: 7.5rem }
+@media (min-width: 760px) { .real-fairy.cutout.cv-fairy { width: 9rem } }
+
+/* crown above the photo frame must not touch the "A Fairytale Celebration for" line */
+.kicker { margin-bottom: 1.1rem }
+.hero-art { margin-top: 2.2rem }
+
+/* watercolor fairy: a little larger, softer glow */
+.real-fairy.cutout.cv-fairy { width: 7.4rem; top: 8.5svh; right: 3%; filter: drop-shadow(0 0 8px rgba(255, 244, 200, .8)) drop-shadow(0 6px 8px rgba(74, 26, 107, .2)) }
+.real-fairy.cutout .rf-photo { filter: drop-shadow(0 0 6px rgba(255, 244, 200, .7)) drop-shadow(0 5px 7px rgba(74, 26, 107, .2)) }
+.real-fairy.cutout.cf-fairy { width: 8.4rem }
+@media (max-height: 700px) and (max-width: 759px) { .real-fairy.cutout.cv-fairy { width: 6rem; top: 6svh } }
+@media (min-width: 760px) { .real-fairy.cutout.cv-fairy { width: 10rem; top: 10svh } }
+
+
+/* ---------- extra watercolor fairies standing on the garland dividers ---------- */
+.fairy-break {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin: .6rem 0 -.2rem;
+  pointer-events: none
+}
+.fairy-break.l { justify-content: flex-start; padding-left: 10% }
+.fairy-break.r { justify-content: flex-end; padding-right: 10% }
+.fairy-break img {
+  display: block;
+  width: 6.4rem;
+  height: auto;
+  filter: drop-shadow(0 0 6px rgba(255, 244, 200, .6)) drop-shadow(0 5px 6px rgba(74, 26, 107, .18));
+  animation: fbob 4.5s ease-in-out infinite alternate
+}
+.fairy-break.r img { animation-delay: -1.5s }
+.fairy-break.c img { animation-delay: -3s }
+.fairy-break.sit img { width: 7rem }
+@keyframes fbob { from { transform: translateY(0) } to { transform: translateY(-7px) } }
+@media (min-width: 760px) { .fairy-break img { width: 8rem } .fairy-break.sit img { width: 9rem } }
+@media (prefers-reduced-motion: reduce) { .fairy-break img { animation: none } }
