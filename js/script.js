@@ -258,55 +258,193 @@
   (function () {
     var photos = Array.isArray(C.photos) ? C.photos : [];
     if (!photos.length) { $("gallery").hidden = true; return; }
-    var track = $("showTrack"), dots = $("showDots"), cap = $("showCap"), prev = $("showPrev"), next = $("showNext");
-    var slides = [], dotEls = [], cur = 0, timer = null, auto = true, inView = false;
 
+    var root = $("show"), track = $("showTrack"), dots = $("showDots");
+    var cap = $("showCap"), prev = $("showPrev"), next = $("showNext");
+    var frame = $("showFrame");
+    var slides = [], dotEls = [];
+    var cur = 0, timer = null, inView = false;
+    var transitionTimer = null, transitioning = false, queuedSteps = 0;
+    var reduceMotion = reduce;
+
+    // Pre-create every slide and start loading images early. This avoids a
+    // blank/flickering frame when the carousel advances to an unloaded photo.
     photos.forEach(function (p, i) {
-      var slide = document.createElement("div"); slide.className = "show-slide";
+      var slide = document.createElement("div");
+      slide.className = "show-slide";
+      slide.setAttribute("aria-hidden", "true");
+
       var im = document.createElement("img");
-      im.alt = p.caption || (C.name + " photo " + (i + 1)); im.decoding = "async";
-      im.loading = i === 0 ? "eager" : "lazy"; im.src = p.src;
+      im.alt = p.caption || (C.name + " photo " + (i + 1));
+      im.decoding = "async";
+      im.loading = "eager";
+      im.src = p.src;
       im.style.objectPosition = p.pos || C.photoFocus || "50% 25%";
-      slide.appendChild(im); track.appendChild(slide); slides.push(slide);
-      var dot = document.createElement("button"); dot.type = "button";
+      slide.appendChild(im);
+      track.appendChild(slide);
+      slides.push(slide);
+
+      var dot = document.createElement("button");
+      dot.type = "button";
       dot.setAttribute("aria-label", "Show photo " + (i + 1));
-      dot.addEventListener("click", function () { manualStop(); show(i, true); });
-      dots.appendChild(dot); dotEls.push(dot);
+      dot.addEventListener("click", function () {
+        goTo(i, true);
+        resetAutoPlay();
+      });
+      dots.appendChild(dot);
+      dotEls.push(dot);
     });
 
-    function show(n, sound) {
-      cur = (n + photos.length) % photos.length;
-      slides.forEach(function (s, i) { s.classList.toggle("on", i === cur); s.setAttribute("aria-hidden", i === cur ? "false" : "true"); });
-      dotEls.forEach(function (d, i) { if (i === cur) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+    function stopAutoPlay() {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    function scheduleAutoPlay() {
+      stopAutoPlay();
+      var sec = Number(C.slideSeconds);
+      if (!inView || document.hidden || reduceMotion ||
+          !isFinite(sec) || sec <= 0 || photos.length < 2) return;
+
+      // Schedule the next move only after the previous transition has settled.
+      timer = setTimeout(function () {
+        timer = null;
+        requestStep(1, false);
+      }, sec * 1000);
+    }
+
+    function resetAutoPlay() {
+      scheduleAutoPlay();
+    }
+
+    function render(index, sound) {
+      cur = (index + photos.length) % photos.length;
+      slides.forEach(function (slide, i) {
+        var active = i === cur;
+        slide.classList.toggle("on", active);
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
+      });
+      dotEls.forEach(function (dot, i) {
+        if (i === cur) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
       cap.textContent = photos[cur].caption || "";
       if (sound) twinkle();
     }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    function manualStop() { auto = false; stop(); }
-    function start() {
-      stop();
-      var sec = Number(C.slideSeconds);
-      if (!auto || !inView || reduce || !isFinite(sec) || sec <= 0 || photos.length < 2) return;
-      timer = setInterval(function () { if (!document.hidden) show(cur + 1, false); }, sec * 1000);
+
+    function finishTransition() {
+      transitioning = false;
+      if (transitionTimer !== null) {
+        clearTimeout(transitionTimer);
+        transitionTimer = null;
+      }
+
+      if (queuedSteps !== 0) {
+        var step = queuedSteps > 0 ? 1 : -1;
+        queuedSteps -= step;
+        beginStep(step, true);
+      } else {
+        scheduleAutoPlay();
+      }
     }
-    prev.addEventListener("click", function () { manualStop(); show(cur - 1, true); });
-    next.addEventListener("click", function () { manualStop(); show(cur + 1, true); });
-    $("show").addEventListener("keydown", function (e) {
-      if (e.key === "ArrowLeft") { manualStop(); show(cur - 1, true); }
-      else if (e.key === "ArrowRight") { manualStop(); show(cur + 1, true); }
+
+    function beginStep(step, sound) {
+      if (photos.length < 2) return;
+      transitioning = true;
+      render(cur + step, sound);
+
+      // Match the CSS fade duration (1s), with a small settling margin.
+      transitionTimer = setTimeout(finishTransition, reduceMotion ? 0 : 1050);
+    }
+
+    function requestStep(step, sound) {
+      if (photos.length < 2) return;
+      stopAutoPlay();
+      if (transitioning) {
+        // Queue rapid taps/swipes rather than interrupting an in-flight fade.
+        queuedSteps += step;
+        return;
+      }
+      beginStep(step, sound);
+    }
+
+    function goTo(index, sound) {
+      if (photos.length < 2) return;
+      stopAutoPlay();
+      if (transitioning) {
+        // A direct dot selection supersedes pending directional requests.
+        queuedSteps = 0;
+        if (transitionTimer !== null) clearTimeout(transitionTimer);
+        transitionTimer = null;
+        transitioning = false;
+      }
+      var target = (index + photos.length) % photos.length;
+      if (target === cur) {
+        scheduleAutoPlay();
+        return;
+      }
+      transitioning = true;
+      render(target, sound);
+      transitionTimer = setTimeout(finishTransition, reduceMotion ? 0 : 1050);
+    }
+
+    prev.addEventListener("click", function () {
+      requestStep(-1, true);
     });
-    var x0 = null, frame = $("showFrame");
-    frame.addEventListener("touchstart", function (e) { x0 = (e.target.closest && e.target.closest(".show-nav")) ? null : e.touches[0].clientX; }, { passive: true });
-    frame.addEventListener("touchend", function (e) {
-      if (x0 !== null) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { manualStop(); show(cur + (dx < 0 ? 1 : -1), true); } }
-      x0 = null;
+    next.addEventListener("click", function () {
+      requestStep(1, true);
+    });
+
+    root.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        requestStep(-1, true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        requestStep(1, true);
+      }
+    });
+
+    var touchStartX = null;
+    frame.addEventListener("touchstart", function (e) {
+      touchStartX = (e.target.closest && e.target.closest(".show-nav"))
+        ? null : e.touches[0].clientX;
     }, { passive: true });
-    if (photos.length < 2) { prev.hidden = true; next.hidden = true; dots.hidden = true; }
-    show(0, false);
+
+    frame.addEventListener("touchend", function (e) {
+      if (touchStartX !== null && e.changedTouches && e.changedTouches.length) {
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 45) requestStep(dx < 0 ? 1 : -1, true);
+      }
+      touchStartX = null;
+    }, { passive: true });
+
+    if (photos.length < 2) {
+      prev.hidden = true;
+      next.hidden = true;
+      dots.hidden = true;
+    }
+
+    render(0, false);
+
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) { inView = en[0].isIntersecting; if (inView) start(); else stop(); }, { threshold: 0.5 }).observe($("show"));
-    } else { inView = true; start(); }
-    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+      var observer = new IntersectionObserver(function (entries) {
+        inView = !!(entries[0] && entries[0].isIntersecting);
+        if (inView) scheduleAutoPlay();
+        else stopAutoPlay();
+      }, { threshold: 0.25 });
+      observer.observe(root);
+    } else {
+      inView = true;
+      scheduleAutoPlay();
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stopAutoPlay();
+      else scheduleAutoPlay();
+    });
   })();
 
   // ---------- scroll reveal ----------
