@@ -4,12 +4,24 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- colors ----------
-  var map = { lilac: "--lilac", lilacDeep: "--lilac-deep", ivory: "--ivory", cream: "--cream", gold: "--gold", goldDeep: "--gold-deep", plum: "--plum", plumDeep: "--plum-deep", pink: "--pink", blush: "--blush", mint: "--mint", sky: "--sky", ink: "--ink" };
+  var map = { lilac: "--lilac", lilacDeep: "--lilac-deep", ivory: "--ivory", cream: "--cream", gold: "--gold", goldDeep: "--gold-deep", plum: "--plum", plumDeep: "--plum-deep", pink: "--pink", rose: "--rose", blush: "--blush", mint: "--mint", sky: "--sky", ink: "--ink" };
   Object.keys(map).forEach(function (k) { if (C.colors && C.colors[k]) document.documentElement.style.setProperty(map[k], C.colors[k]); });
 
   // ---------- date helpers ----------
   var when = new Date(C.dateISO);
   var dateText = C.dateText || when.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: C.timeZone });
+
+  function fmtTime(d) { return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: C.timeZone }); }
+  var endTime = new Date(when.getTime() + (C.durationHours || 4) * 3600000);
+  var timeText = isNaN(when.getTime()) ? C.partyTime : (C.durationHours ? fmtTime(when) + " – " + fmtTime(endTime) : fmtTime(when));
+  var pageLink = /^https?:/.test(location.protocol) ? location.origin + location.pathname : "";
+  var isPin = function (pin) { return !!pin && /^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(pin); };
+  function wazeUrl(place, addr, pin) {
+    return isPin(pin)
+      ? "https://waze.com/ul?ll=" + encodeURIComponent(pin.replace(/\s+/g, "")) + "&navigate=yes"
+      : "https://waze.com/ul?q=" + encodeURIComponent(place + ", " + addr) + "&navigate=yes";
+  }
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|Viber|MicroMessenger/i.test(navigator.userAgent || "");
 
   function dirUrl(place, addr, pin) {
     var dest = pin && /^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(pin) ? pin.replace(/\s+/g, "") : place + ", " + addr;
@@ -19,6 +31,15 @@
   // ---------- text ----------
   document.title = C.pageTitle || (C.name + "'s Invitation");
   $("coverTop").textContent = C.coverTop;
+  (function () {
+    try {
+      var g = new URLSearchParams(location.search).get(C.guestParam || "to");
+      g = g ? g.replace(/[<>]/g, "").trim().slice(0, 40) : "";
+      if (g) { $("coverTo").textContent = (C.guestGreeting || "Dear {name},").replace("{name}", g); $("coverTo").hidden = false; }
+    } catch (e) { }
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", "You are invited to " + C.name + "'s " + C.occasion.toLowerCase() + " on " + dateText + " at " + C.venueName + ".");
+  })();
   $("coverHint").textContent = C.coverHint;
   $("cardTop").textContent = C.birthdayLabel;
   $("cardName").textContent = C.name;
@@ -52,17 +73,69 @@
   // ---------- event card ----------
   (function () {
     var card = $("cardParty");
-    card.querySelector('[data-f="when"]').textContent = dateText + " · " + C.partyTime;
+    card.querySelector('[data-f="when"]').textContent = dateText;
+    card.querySelector('[data-f="time"]').textContent = timeText;
+    if (C.timeZoneLabel) { var tzEl = card.querySelector('[data-f="tz"]'); tzEl.textContent = C.timeZoneLabel; tzEl.hidden = false; }
+    if (C.wazeButton !== false) { var wz = $("wazeBtn"); wz.href = wazeUrl(C.venueName, C.venueAddress, C.venuePin); wz.hidden = false; }
     card.querySelector('[data-f="venue"]').textContent = C.venueName;
     card.querySelector('[data-f="address"]').textContent = C.venueAddress;
     card.querySelector('[data-f="dir"]').href = dirUrl(C.venueName, C.venueAddress, C.venuePin);
-    var end = new Date(when.getTime() + (C.durationHours || 4) * 3600000);
+    var end = endTime;
+    var details = "Fairytale birthday party at " + C.venueName + ", " + C.venueAddress + ". Party starts at " + C.partyTime + (C.timeZoneLabel ? " (" + C.timeZoneLabel + ")" : "") + "." + (pageLink ? " Invitation: " + pageLink : "");
     function g(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
     $("calBtn").href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
       "&text=" + encodeURIComponent(C.pageTitle || "Birthday Party") +
       "&dates=" + g(when) + "/" + g(end) +
-      "&details=" + encodeURIComponent("Fairytale birthday party at " + C.venueName + ", " + C.venueAddress + ". Party starts at " + C.partyTime + ".") +
+      "&details=" + encodeURIComponent(details) +
       "&location=" + encodeURIComponent(C.venueName + ", " + C.venueAddress);
+
+    // Apple Calendar / Outlook: build a .ics file on tap
+    var icsBtn = $("icsBtn");
+    if (icsBtn && inApp) { icsBtn.hidden = true; $("calTip").hidden = false; }   // downloads are unreliable inside Messenger/Viber/Instagram
+    if (icsBtn && !inApp) icsBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      function esc(t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+      var lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Birthday Invitation//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        "UID:" + g(when) + "-invitation@birthday",
+        "DTSTAMP:" + g(new Date()),
+        "DTSTART:" + g(when),
+        "DTEND:" + g(end),
+        "SUMMARY:" + esc(C.pageTitle || "Birthday Party"),
+        "DESCRIPTION:" + esc(details),
+        "LOCATION:" + esc(C.venueName + ", " + C.venueAddress),
+        "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:The party is tomorrow!", "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR"
+      ];
+      var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "birthday-invitation.ics";
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+    });
+  })();
+
+  // ---------- program + good to know ----------
+  (function () {
+    var prog = Array.isArray(C.program) ? C.program : [];
+    if (prog.length) {
+      $("programBox").hidden = false;
+      $("programTitle").textContent = C.programTitle || "Program of the Day";
+      prog.forEach(function (it) {
+        var li = document.createElement("li");
+        var t = document.createElement("b"); t.textContent = it.time || "";
+        var w = document.createElement("span"); w.textContent = it.what || "";
+        li.appendChild(t); li.appendChild(w); $("programList").appendChild(li);
+      });
+    }
+    var notes = Array.isArray(C.notes) ? C.notes : [];
+    if (notes.length) {
+      $("notesBox").hidden = false;
+      $("notesTitle").textContent = C.notesTitle || "Good to Know";
+      notes.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; $("notesList").appendChild(li); });
+    }
   })();
 
   // ---------- court of seven ----------
@@ -72,9 +145,16 @@
     $("courtEyebrow").textContent = C.courtEyebrow || "";
     $("courtTitle").textContent = C.courtTitle || "";
     $("courtMsg").textContent = C.courtMessage || "";
+    if (C.courtNote) { $("courtNote").textContent = C.courtNote; $("courtNote").hidden = false; }
     list.forEach(function (grp) {
-      var card = document.createElement("article"); card.className = "court-card";
+      var gi = list.indexOf(grp) % 4;
+      var card = document.createElement("article"); card.className = "court-card tone-" + gi;
+      var ico = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      ico.setAttribute("class", "court-ico"); ico.setAttribute("aria-hidden", "true");
+            ico.innerHTML = '<use href="#' + ["crown", "star", "bloom", "butterfly"][gi] + '"/>';
       var h = document.createElement("h3"); h.textContent = grp.title;
+      var attire = null;
+      if (grp.attire) { attire = document.createElement("p"); attire.className = "attire"; attire.textContent = grp.attire; }
       var rule = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       rule.setAttribute("class", "rule"); rule.setAttribute("viewBox", "0 0 120 12"); rule.setAttribute("aria-hidden", "true");
       rule.innerHTML = '<path d="M4 6 H48 M72 6 H116" stroke="#dfae3f" stroke-width="2" stroke-linecap="round"/><path d="M60 0 L63 5 L68 6 L63 7 L60 12 L57 7 L52 6 L57 5Z" fill="#dfae3f"/>';
@@ -85,7 +165,7 @@
         var nm = document.createElement("span"); nm.textContent = n;
         li.appendChild(num); li.appendChild(nm); ol.appendChild(li);
       });
-      card.appendChild(h); card.appendChild(rule); card.appendChild(ol);
+      card.appendChild(ico); card.appendChild(h); if (attire) card.appendChild(attire); card.appendChild(rule); card.appendChild(ol);
       $("courtGrid").appendChild(card);
     });
   })();
@@ -95,10 +175,13 @@
   else {
     (C.dressColors || []).forEach(function (c) {
       var d = document.createElement("div"); d.className = "sw";
-      var i = document.createElement("i"); i.style.background = c.hex; i.setAttribute("role", "img"); i.setAttribute("aria-label", c.name);
+      var i = document.createElement("i"); i.style.background = c.hex;
+      var hx = String(c.hex || "").replace("#", ""); if (hx.length === 3) hx = hx.replace(/./g, "$&$&");
+      if (hx.length === 6 && (0.299 * parseInt(hx.substr(0, 2), 16) + 0.587 * parseInt(hx.substr(2, 2), 16) + 0.114 * parseInt(hx.substr(4, 2), 16)) / 255 > 0.88) i.className = "light"; i.setAttribute("role", "img"); i.setAttribute("aria-label", c.name);
       var s = document.createElement("span"); s.textContent = c.name;
       d.appendChild(i); d.appendChild(s); $("swatches").appendChild(d);
     });
+    if (C.dressAvoid) { $("dressAvoid").textContent = C.dressAvoid; $("dressAvoidBox").hidden = false; }
   }
 
   // ---------- gifts ----------
@@ -125,14 +208,20 @@
     $("greetTitle").textContent = C.greetTitle || "RSVP";
     $("greetMsg").textContent = C.greetMessage || "";
     if (link) { var b = $("greetBtn"); b.href = link; b.textContent = C.greetButton || "Message Us"; b.hidden = false; }
+    if (C.rsvpBy) { $("rsvpBy").textContent = "Kindly reply by " + C.rsvpBy; $("rsvpBy").hidden = false; }
     if (num) {
+      var digits = String(num).replace(/[^\d+]/g, "");
+      var intl = digits.replace(/^\+/, "").replace(/^0/, "63");           // 0917... -> 63917...
       $("contactLabel").textContent = C.contactName ? "Contact " + C.contactName : "Contact";
-      $("contactText").textContent = num; $("contactLine").hidden = false;
+      var ct = $("contactText"); ct.textContent = num; ct.href = "tel:+" + intl;
+      $("contactLine").hidden = false;
+      if (C.contactViber !== false) { var vb = $("viberBtn"); vb.href = "viber://chat?number=%2B" + intl; vb.hidden = false; }
     }
   })();
 
   // ---------- butterflies + falling sparkles ----------
   var fl = $("flutter");
+  var lite = (window.innerWidth < 560) || ((navigator.hardwareConcurrency || 8) <= 4);
   var spots = [
     { x: "8%", y: "72%", s: "28px", d: "16s", l: "0s", c1: "#c084fc", c2: "#f472b6" },
     { x: "84%", y: "64%", s: "22px", d: "19s", l: "-5s", c1: "#f472b6", c2: "#a78bfa" },
@@ -140,7 +229,7 @@
     { x: "22%", y: "92%", s: "20px", d: "18s", l: "-3s", c1: "#f9a8d4", c2: "#c084fc" },
     { x: "46%", y: "80%", s: "24px", d: "24s", l: "-12s", c1: "#e879f9", c2: "#fbcfe8" }
   ];
-  spots.forEach(function (p) {
+  spots.slice(0, lite ? 3 : spots.length).forEach(function (p) {
     var b = document.createElement("div"); b.className = "bf";
     b.style.setProperty("--x", p.x); b.style.setProperty("--y", p.y); b.style.setProperty("--s", p.s);
     b.style.setProperty("--d", p.d); b.style.setProperty("--l", p.l);
@@ -148,7 +237,7 @@
     b.innerHTML = '<svg viewBox="0 0 40 32"><use href="#butterfly"/></svg>';
     fl.appendChild(b);
   });
-  for (var pi = 0; pi < 14; pi++) {
+  for (var pi = 0; pi < (lite ? 7 : 14); pi++) {
     var sp = document.createElement("i"); sp.className = "spk";
     sp.style.setProperty("--px", (3 + pi * 7) + "%");
     sp.style.setProperty("--sz", (9 + (pi % 4) * 3) + "px");
@@ -157,9 +246,9 @@
     sp.style.setProperty("--sw", (pi % 2 ? 40 : -40) + "px");
     fl.appendChild(sp);
   }
-  for (var ti = 0; ti < 14; ti++) {
+  for (var ti = 0; ti < (lite ? 7 : 14); ti++) {
     var st = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    st.setAttribute("class", "tw"); st.setAttribute("viewBox", "-10 -10 20 20");
+    st.setAttribute("class", "tw");
     st.style.setProperty("--x", ((ti * 37 + 11) % 96) + "%");
     st.style.setProperty("--y", ((ti * 53 + 7) % 90) + "%");
     st.style.setProperty("--s", (8 + (ti % 4) * 3) + "px");
@@ -275,7 +364,7 @@
       slide.setAttribute("aria-hidden", "true");
 
       var im = document.createElement("img");
-      im.alt = p.caption || (C.name + " photo " + (i + 1));
+      im.alt = (p.caption || (C.name + " photo " + (i + 1))) + (p.age ? ", " + p.age : "");
       im.decoding = "async";
       im.loading = "eager";
       im.src = p.src;
@@ -330,7 +419,7 @@
         if (i === cur) dot.setAttribute("aria-current", "true");
         else dot.removeAttribute("aria-current");
       });
-      cap.textContent = photos[cur].caption || "";
+      cap.textContent = (photos[cur].caption || "") + (photos[cur].age ? " · " + photos[cur].age : "");
       if (sound) twinkle();
     }
 
