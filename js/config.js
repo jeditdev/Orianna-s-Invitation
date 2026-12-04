@@ -41,7 +41,7 @@ const CONFIG = {
   partyTime: "1:00 PM",
   venueName: "Terrazza de Sto. Tomas Clubhouse",
   venueAddress: "Sto. Tomas City",           // >>> FILL IN <<< full street address, barangay, province
-  venuePin: "",                              // >>> FILL IN <<< exact pin like "14.1067, 121.1410" (right-click the spot in Google Maps and tap the coordinates)
+  venuePin: "14.099168, 121.152149",                              // >>> FILL IN <<< exact pin like "14.1067, 121.1410" (right-click the spot in Google Maps and tap the coordinates)
   wazeButton: true,                          // adds a "Waze" button next to directions
 
   // Program of the day (shown under the venue card; hidden when empty)
@@ -78,10 +78,11 @@ const CONFIG = {
   courtNote: "",                             // >>> FILL IN <<< e.g. "Court members, please arrive by 12:00 NN for the group photo."
   court: [
     // optional per group:  attire: "Lilac"   (shown under the group name)
+    // optional per group:  info: "Please arrive by 12:00 NN for photos."   (adds a "Tap for details" button on that plaque)
     { title: "7 Gentlemen of the Clan", names: ["Kuya Khalil", "Kuya Iko", "Drake", "Kuya Stifler", "Tyler", "Jayes", "Sebastian"] },
     { title: "7 Starlight Wishes", names: ["Avery", "Alodia", "Bria Allison", "Tiffany", "Jairyx", "Raila", "Pia"] },
     { title: "7 Pops of Color", names: ["JC", "Zion", "Adam", "Julio", "Gabe", "Claude", "Lukas"] },
-    { title: "7t Enchanted Treasures", names: ["Nala", "Alcy", "Amaris", "Jada", "Livia", "Sandrine", "Bella"] }
+    { title: "7 Enchanted Treasures", names: ["Nala", "Alcy", "Amaris", "Jada", "Livia", "Sandrine", "Bella"] }
   ],
 
   // Dress code (set dressTheme to "" to hide the section)

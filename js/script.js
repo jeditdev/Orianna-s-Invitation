@@ -66,7 +66,7 @@
 
   document.querySelectorAll(".real-fairy").forEach(function (el) {
     if (C.fairyStyle === "cutout") el.classList.add("cutout");
-    var im = el.querySelector(".rf-photo"); if (im && C.fairyPhoto) im.src = C.fairyPhoto;
+    var im = el.querySelector(".rf-photo"); if (im && C.fairyPhoto && im.getAttribute("src") !== C.fairyPhoto) im.src = C.fairyPhoto;
   });
   if (C.fairyDecor === false) document.querySelectorAll(".fairy-break").forEach(function (el) { el.hidden = true; });
   var hp = $("heroPhoto");
@@ -170,6 +170,29 @@
         li.appendChild(num); li.appendChild(nm); ol.appendChild(li);
       });
       card.appendChild(ico); card.appendChild(h); if (attire) card.appendChild(attire); card.appendChild(rule); card.appendChild(ol);
+      var gl = document.createElement("div"); gl.className = "glit"; gl.setAttribute("aria-hidden", "true");
+      for (var gk = 0; gk < 16; gk++) {
+        var g = document.createElement("i");
+        g.style.setProperty("--gx", ((gk * 29 + gi * 13 + 7) % 90 + 5) + "%");
+        g.style.setProperty("--gy", ((gk * 47 + gi * 19 + 11) % 88 + 6) + "%");
+        g.style.setProperty("--gs", (5 + (gk % 4) * 3) + "px");
+        g.style.setProperty("--gd", (2.2 + (gk % 5) * 0.7) + "s");
+        g.style.setProperty("--gl", "-" + ((gk * 0.37) % 3).toFixed(2) + "s");
+        gl.appendChild(g);
+      }
+      card.appendChild(gl);
+      if (grp.info) {
+        var inf = document.createElement("p"); inf.className = "court-info"; inf.textContent = grp.info; inf.hidden = true;
+        var hint = document.createElement("button"); hint.type = "button"; hint.className = "court-tap"; hint.textContent = "Tap for details";
+        hint.setAttribute("aria-expanded", "false");
+        hint.addEventListener("click", function () {
+          var open = inf.hidden; inf.hidden = !open;
+          hint.textContent = open ? "Hide details" : "Tap for details";
+          hint.setAttribute("aria-expanded", open ? "true" : "false");
+          card.classList.toggle("opened", open);
+        });
+        card.appendChild(inf); card.appendChild(hint);
+      }
       ["tl", "tr", "bl", "br"].forEach(function (pos) {
         var o = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         o.setAttribute("class", "orn " + pos); o.setAttribute("viewBox", "0 0 60 60"); o.setAttribute("aria-hidden", "true");
@@ -251,16 +274,17 @@
     b.innerHTML = '<svg viewBox="0 0 40 32"><use href="#butterfly"/></svg>';
     fl.appendChild(b);
   });
-  for (var pi = 0; pi < (lite ? 7 : 14); pi++) {
+  for (var pi = 0; pi < (lite ? 16 : 34); pi++) {
     var sp = document.createElement("i"); sp.className = "spk";
-    sp.style.setProperty("--px", (3 + pi * 7) + "%");
+    sp.style.setProperty("--px", ((3 + pi * 7) % 97) + "%");
+    if (pi % 3 === 1) sp.className += " pink"; else if (pi % 3 === 2) sp.className += " white";
     sp.style.setProperty("--sz", (9 + (pi % 4) * 3) + "px");
     sp.style.setProperty("--d", (14 + (pi * 7) % 11) + "s");
     sp.style.setProperty("--l", "-" + ((pi * 5) % 17) + "s");
     sp.style.setProperty("--sw", (pi % 2 ? 40 : -40) + "px");
     fl.appendChild(sp);
   }
-  for (var ti = 0; ti < (lite ? 7 : 14); ti++) {
+  for (var ti = 0; ti < (lite ? 14 : 30); ti++) {
     var st = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     st.setAttribute("class", "tw");
     st.style.setProperty("--x", ((ti * 37 + 11) % 96) + "%");
@@ -577,13 +601,35 @@
   // ---------- countdown ----------
   var dEl = $("cd-d"), hEl = $("cd-h"), mEl = $("cd-m"), sEl = $("cd-s");
   function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function sparkleBurst(el) {
+    if (reduce || !el) return;
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (var i = 0; i < 34; i++) {
+      var sp = document.createElement("i"); sp.className = "burst";
+      var a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 190;
+      sp.style.left = cx + "px"; sp.style.top = cy + "px";
+      sp.style.setProperty("--bx", Math.cos(a) * d + "px"); sp.style.setProperty("--by", Math.sin(a) * d + "px");
+      document.body.appendChild(sp);
+      (function (e) { setTimeout(function () { e.remove(); }, 1400); })(sp);
+    }
+  }
+  var wasRunning = false, burstDone = false;
   function tick() {
     var diff = when.getTime() - Date.now();
     if (diff <= 0) {
       $("count").hidden = true;
       var done = $("cdDone"); done.hidden = false; done.textContent = "The fairytale celebration is here!";
+      if (!burstDone) {
+        burstDone = true;
+        if (wasRunning) { sparkleBurst(done); }                     // countdown just hit zero while the page is open
+        else if ("IntersectionObserver" in window) {                 // page opened after the party started: burst when it scrolls into view
+          var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { sparkleBurst(done); io.disconnect(); } }, { threshold: .6 });
+          io.observe(done);
+        }
+      }
       return false;
     }
+    wasRunning = true;
     var s = Math.floor(diff / 1000);
     dEl.textContent = pad(Math.floor(s / 86400));
     hEl.textContent = pad(Math.floor(s % 86400 / 3600));
